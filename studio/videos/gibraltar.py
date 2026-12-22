@@ -1,7 +1,7 @@
 """Close This One Gap and the Mediterranean Disappears."""
-import basin
-from basin import Film, clock, fly, globe
 from film import *
+import basin
+from basin import Film, clock, fly, globe      # after film, so that this Film is the one used
 from sound import Score
 
 F = Film("04-gibraltar-closes", "Close This One Gap and the Mediterranean Disappears",
@@ -95,7 +95,7 @@ def wall(s):
     if s.bt >= 2:
         fly(s, GIB, (2, cam(-5.52, 35.97, 260, 40, 80)), (3, cam(-5.52, 35.97, 330, 44, 66)), levels=(0, 0))
         dam(s, *WALL, 900, 1)
-        s.pin(-6.4, 35.9, "ATLANTIC", 2.2, side="t", color=TEAL)
+        s.pin(-6.02, 35.97, "ATLANTIC", 2.2, side="t", color=TEAL)
         s.pin(-4.6, 36.0, "MEDITERRANEAN", 2.5, side="t", color=TEAL)
         return
     s.blank("#0E1B2E")
@@ -591,7 +591,7 @@ def survivors(s):
     a = s.window("animal", 4.98, 0.6)
     if a > 0:
         goat(s, 1330, 520, 1.25, a, s.key(("legs", 0), (3.95, 1)))
-    s.big("5,000,000 YEARS ALONE", 170, "five", 2.98, size=120)
+    s.big("5 MILLION YEARS ALONE", 170, "five", 2.98, size=110, x=600)
     s.big("MYOTRAGUS", 170, "shorter", 3.98, size=130)
     s.big("GONE", 170, "arrived", size=150, color=ORANGE)
 

@@ -289,7 +289,7 @@ def australia(s):
     ring, pop, far, mid = empty.hexagons(135.9, -26.1, 136.7, -25.3)
     q = ring[int(np.argmin(np.hypot(mid[:, 0] - HERMIT[0], mid[:, 1] - HERMIT[1])))]
     u = s.key(("sinks", 0), (s.on("sinks") + 0.12, 1))
-    v = s.key(("moves", 0), (s.on("island"), 1))
+    v = s.key(("moves", 0), (s.on("island#2"), 1))
     if u > 0:
         c = s._proj(q[:, 0], q[:, 1], None)
         p.poly([c], "#43BFCD", u)
@@ -297,7 +297,7 @@ def australia(s):
     if v < 1:
         house(p, x + 900 * v ** 2, y + 14 - 90 * math.sin(math.pi * min(v * 1.2, 1)) * (v > 0), 2.0, 1 - smooth(v * 3 - 2))
     s.big("1 PERSON", 200, 2.03, s.on("moves"), size=150)
-    s.big("0 PEOPLE", 200, "island", size=150, color=ORANGE)
+    s.big("0 PEOPLE", 200, "island#2", size=150, color=ORANGE)
 
 
 # ------------------------------------------------------------------ the full ones
