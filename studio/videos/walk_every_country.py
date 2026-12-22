@@ -438,7 +438,7 @@ def turn(s):
 
 
 @F.scene("""
-Next time, we leave all the water exactly where it is. We just stop the planet from spinning, and the oceans move by themselves.
+Coming up: we leave all the water exactly where it is. We just stop the planet from spinning, and the oceans move by themselves.
 Tell us which city you'd start walking from, and we'll run the numbers for the most popular one.
 And if you like maps that get pushed until they break, subscribe. This is Tilt The Map.
 [7.0]

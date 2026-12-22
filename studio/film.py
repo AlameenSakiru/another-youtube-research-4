@@ -171,7 +171,7 @@ class Film:
 
     def signature(self, s):
         """Changes whenever anything that affects this scene's pictures changes."""
-        eng = "".join((HERE / f).read_text() for f in ("earth.py", "relief.py", "look.py", "film.py") + tuple(f for f in ("night.py", "still.py") if f[:-3] in sys.modules))
+        eng = "".join((HERE / f).read_text() for f in ("earth.py", "relief.py", "look.py", "film.py") + tuple(f for f in ("night.py", "still.py", "flip.py") if f[:-3] in sys.modules))
         mod = sys.modules[s.fn.__module__]
         shared = "".join(inspect.getsource(v) for k, v in sorted(vars(mod).items()) if inspect.isfunction(v) and v.__module__ == mod.__name__ and k not in {x.name for x in self.scenes})
         parts = [eng, shared, inspect.getsource(s.fn), str(s.lines), str(s.b), str(s.e), str(s.dur), str(s.start), str(s.level_keys), getattr(s.hud, "__name__", str(s.hud)), str(self.size), str(self.fps), str(self.captions)]
@@ -188,11 +188,11 @@ class Film:
             out_ += [(int(a), int(b), f"{s.name}-{sig}-{i:02d}") for i, (a, b) in enumerate(zip(edges, edges[1:])) if b > a]
         return out_
 
-    def render_chunk(self, a, b, path, k=1.0, crf=18):
+    def render_chunk(self, a, b, path, k=1.0, crf=20):
         W, H = round(self.size[0] * k), round(self.size[1] * k)
         tmp = path.with_suffix(".part.mp4")
         ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(self.fps), "-i", "-",
-                               "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf), "-maxrate", "14M", "-bufsize", "28M", "-threads", "1",
+                               "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-maxrate", "24M", "-bufsize", "48M", "-threads", "1",
                                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", str(self.fps), str(tmp)], stdin=subprocess.PIPE)
         for i in range(a, b):
             ff.stdin.write(self.frame(i / self.fps, k).tobytes())
@@ -380,11 +380,15 @@ class Ctx:
             self.pen.circle(x, y, w * 0.8, color, a)
 
     # overlays
+    def low(self, y):
+        """Words near the bottom of a wide film move up when the narration is burned in there."""
+        return y - 160 if y > 800 and self.film.captions and not self.film.tall else y
+
     def big(self, text, y, start, end=None, size=150, color=WHITE, x=None, align="c", style=HEAD, sub=None):
         a = self.rise(start, 0.28) * (1 - smooth(self.since(end) / 0.25) if end is not None else 1)
         if a <= 0:
             return
-        x = self.W / 2 if x is None else x
+        x, y = self.W / 2 if x is None else x, self.low(y)
         self.pen.text(text, x, y + (1 - self.rise(start, 0.4)) * 26, size, color, style, align, a, shadow=0.8)
         if sub:
             self.pen.text(sub, x, y + size * 0.42 + 10, size * 0.34, SAND, TEXT, align, a * self.rise(start, 0.7), shadow=0.9)
@@ -424,7 +428,7 @@ def reached(ctx):
 
 def tape(ctx, x, y0, y1, a=1.0, size=1.0, marks=True):
     """Altimeter-style ruler that scrolls as the sea falls."""
-    p, lv = ctx.pen, -ctx.level
+    p, lv = ctx.pen, 0.0 - ctx.level
     cy = y0 + (y1 - y0) * 0.42
     ppm = 640 / (64 + 0.95 * lv) * size
     step = next(s for s in (5, 10, 20, 50, 100, 200, 500, 1000, 2000) if s * ppm >= 62 * size)

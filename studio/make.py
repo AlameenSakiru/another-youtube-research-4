@@ -7,7 +7,7 @@
   python make.py <video> audio | srt | script      only the soundtrack, captions or recording script
 
 Options: film=<part of slug> (a file can hold several Shorts), voice=timing|<folder with WAVs>|<voice name>,
-captions=1 burns the narration in (for versions without a voice), jobs=4, scene=<name> renders one scene.
+captions=1 burns the narration in (for versions without a voice), jobs=4, k=1 for 1080p, scene=<name> renders one scene.
 """
 import importlib
 import os
@@ -39,20 +39,22 @@ _film = {}
 
 
 def _work(job):
-    name, slug, voice, captions, a, b, path = job
+    name, slug, voice, captions, a, b, path, k = job
     if slug not in _film:
         _film.clear()
         _film[slug] = next(f for f in load(name, voice, captions) if f.slug == slug)
         _film[slug].timeline
-    _film[slug].render_chunk(a, b, Path(path))
+    _film[slug].render_chunk(a, b, Path(path), k)
     return b - a
 
 
-def render(F, name, voice, captions, jobs=4, scene=None):
-    t, out = time.time(), F.dir / "chunks"
+def render(F, name, voice, captions, jobs=4, scene=None, k=None):
+    """Long films are drawn at 2560x1440: YouTube gives those uploads a better codec, and fine terrain needs it."""
+    k = k or (1.0 if F.tall else 4 / 3)
+    t, out = time.time(), F.dir / f"chunks-{round(F.size[1] * k)}"
     out.mkdir(parents=True, exist_ok=True)
     chunks = [c for c in F.chunks() if scene is None or c[2].startswith(scene + "-")]
-    todo = [(name, F.slug, voice, captions, a, b, str(out / f"{k}.mp4")) for a, b, k in chunks if not (out / f"{k}.mp4").exists()]
+    todo = [(name, F.slug, voice, captions, a, b, str(out / f"{c}.mp4"), k) for a, b, c in chunks if not (out / f"{c}.mp4").exists()]
     os.environ["NUMBA_NUM_THREADS"] = "1"
     done = 0
     with ProcessPoolExecutor(jobs) as ex:
@@ -60,14 +62,14 @@ def render(F, name, voice, captions, jobs=4, scene=None):
             done += n
     if todo:
         print(f"{F.slug}: {done} frames in {time.time() - t:.0f} s = {done / (time.time() - t):.1f} frames/s", flush=True)
-    keep = {f"{k}.mp4" for *_, k in F.chunks()}
+    keep = {f"{c}.mp4" for *_, c in F.chunks()}
     for old in out.glob("*.mp4"):
         if old.name not in keep:
             old.unlink()                                  # our own stale pieces
     if scene:
         return None
     lst = F.dir / "list.txt"
-    lst.write_text("".join(f"file 'chunks/{k}.mp4'\n" for *_, k in chunks))
+    lst.write_text("".join(f"file '{out.name}/{c}.mp4'\n" for *_, c in chunks))
     wav = audio(F)
     final = F.dir / f"{F.slug}.mp4"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-b:a", "384k", "-ar", "48000",
@@ -126,7 +128,7 @@ if __name__ == "__main__":
             for t in opt["t"].split(","):
                 cv2.imwrite(str(F.dir / f"still-{t}.jpg"), cv2.cvtColor(F.frame(float(t), float(opt.get("k", 1))), cv2.COLOR_RGBA2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
         elif cmd == "render":
-            render(F, name, voice, captions, int(opt.get("jobs", 4)), opt.get("scene"))
+            render(F, name, voice, captions, int(opt.get("jobs", 4)), opt.get("scene"), float(opt["k"]) if "k" in opt else None)
         elif cmd == "audio":
             print(audio(F))
         elif cmd == "srt":

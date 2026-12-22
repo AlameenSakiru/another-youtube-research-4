@@ -243,7 +243,7 @@ Tokyo sits right next to it. The sea there came up by less than five metres, sto
 Beyond that line, towards the poles, the water climbs. Between the two lines, the beaches just keep walking away from you.
 """, level=[(0, H1), (1, H1), (2, day(26)), (3, day(28))], sfx=[("tilt", 0), ("whoosh", 2)], music=1.5)
 def hinge(s):
-    k = [(0, dict(lon=-100, lat=18, r=0.52)), (0.9, dict(lon=110, lat=26, r=0.62)), (1.2, dict(lon=138, lat=35, r=1.7)), (2, dict(lon=139, lat=35, r=1.9)), (2.5, dict(lon=100, lat=8, r=0.47)), (3, dict(lon=70, lat=8, r=0.47))]
+    k = [(0, dict(lon=-100, lat=18, r=0.52, cy=0.5)), (0.9, dict(lon=110, lat=26, r=0.62, cy=0.5)), (1.2, dict(lon=138, lat=35, r=1.7, cy=0.5)), (2, dict(lon=139, lat=35, r=1.9, cy=0.5)), (2.5, dict(lon=100, lat=2, r=0.42, cy=0.445)), (3, dict(lon=70, lat=2, r=0.42, cy=0.445))]
     globe(s, *k)
     hud(s)
     lon0 = track(s.bt, k)["lon"]
@@ -251,7 +251,9 @@ def hinge(s):
         s.route([(lon0 - 88 + i * 4, lat) for i in range(45)], min(s.rise(0.45, 0.6), 1.0), color=YELLOW, w=5, head=False, a=0.95)
     city(s, 139.7, 35.7, "TOKYO", 1.05, 2.05, side="l", size=60)
     if s.bt > 2:
-        for lat, t, w in ((56, "RISING", "climbs"), (4, "FALLING", "Between"), (-50, "RISING", "climbs")):
+        for lat, t, w in ((58, "RISING", "climbs"), (0, "FALLING", "Between"), (-56, "RISING", "climbs")):
+            if lat < 0 and s.film.captions:
+                continue                                       # the subtitles sit there
             x, y = s.at(lon0, lat)
             s.pen.text(t, x, y + 20, 76, WHITE if t == "RISING" else SAND, HEAD, "c", s.rise(w, 0.3), shadow=0.9)
 
@@ -379,7 +381,7 @@ And Antarctica's ice, kilometres thick, has lifted off the rock and floated away
 """, level=[(0, 0.0), (4, 0.0)], sfx=[("whoosh", 0), ("sea", 1), ("whoosh", 2), ("wind", 3)], music=1.6)
 def tour(s):
     c = s.on("ships")
-    globe(s, (0, dict(lon=20, lat=30, r=0.8)), (0.3, dict(lon=8, lat=44, r=2.0)), (0.8, dict(lon=-1, lat=40, r=2.3)), (1, dict(lon=-4, lat=46, r=2.2)), (1.4, dict(lon=-5, lat=56, r=2.6)), (2, dict(lon=-6, lat=56, r=2.7)), (2.3, dict(lon=-79, lat=10, r=2.4)), (c, dict(lon=-82, lat=20, r=1.4)), (c + 0.25, dict(lon=-98, lat=55, r=0.86)), (3, dict(lon=-104, lat=56, r=0.86)), (3.35, dict(lon=-60, lat=-66, r=0.72)), (4, dict(lon=-10, lat=-70, r=0.76)))
+    globe(s, (0, dict(lon=20, lat=30, r=0.8)), (0.3, dict(lon=8, lat=40, r=2.0)), (0.8, dict(lon=1, lat=36.5, r=2.2)), (1, dict(lon=-3, lat=40, r=2.2)), (1.4, dict(lon=-5, lat=56, r=2.6)), (2, dict(lon=-6, lat=56, r=2.7)), (2.3, dict(lon=-79, lat=6, r=2.4)), (c, dict(lon=-82, lat=14, r=1.4)), (c + 0.25, dict(lon=-98, lat=55, r=0.86)), (3, dict(lon=-104, lat=56, r=0.86)), (3.35, dict(lon=-60, lat=-66, r=0.72)), (4, dict(lon=-10, lat=-70, r=0.76)))
     city(s, 7.7, 45.9, "THE ALPS", "Alps", 1.0, ground=4600, mode="new", size=60, side="t")
     city(s, -5.6, 35.95, "GIBRALTAR", "Spain", 1.0, ground=-280, mode="new", size=56, side="b")
     city(s, -5.0, 56.8, "BEN NEVIS", 1.15, 2.05, ground=1345, mode="new", size=60)
@@ -410,9 +412,9 @@ def pole(s):
         return
     p = s.pen
     k, y0, y1 = 0.0545, 120, 812                       # pixels per metre, surface, seabed
-    for i in range(28):
-        a = i / 27
-        p.rect(0, y0 + (y1 - y0) * i / 28, s.W, (y1 - y0) / 28 + 1, "#" + "".join(f"{round(c * (1 - a) + d * a):02x}" for c, d in zip((32, 142, 181), (6, 22, 56))))
+    for i in range(130):
+        a = i / 129
+        p.rect(0, y0 + (y1 - y0) * i / 130, s.W, (y1 - y0) / 130 + 1, "#" + "".join(f"{round(c * (1 - a) + d * a):02x}" for c, d in zip((32, 142, 181), (6, 22, 56))))
     xs = np.linspace(0, s.W, 90)
     p.poly([[(x, y0 + 5 * math.sin(x / 60 + s.t * 2)) for x in xs] + [(s.W, y0 - 20), (0, y0 - 20)]], "#0B1320")
     p.rect(0, y1, s.W, s.H - y1, "#33261F")
@@ -562,7 +564,7 @@ def moon(s):
 
 @F.scene("""
 So, would your city be a sea, or a mountain? Tell us where you live, and we'll reply with its new height.
-Next time, an ocean that really did disappear, and the day it came back.
+Coming up: a sea that really did disappear, and the day it came back.
 Subscribe if you like maps that get pushed until they break. This is Tilt The Map.
 [7.0]
 """, level=[(0, 1.0), (0.2, 1.0), (1, 0.0), (2, 0.0), (3, 1.0)], sfx=[("tilt", 0)], music=1.8)

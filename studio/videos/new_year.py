@@ -214,7 +214,7 @@ But the planet gets narrower as you go north. Over Oslo, midnight only does abou
 That's slower than a normal jet. Take off at midnight, fly due west, and it stays midnight, all the way to the date line.
 """, level=[(0, 850), (4, 852)], sfx=[("tilt", 0), ("hit", 1.3), ("hit", 2.6)], music=1.7)
 def chase(s):
-    globe(s, (0, dict(lon=-14, lat=24, r=0.62)), (1, dict(lon=-34, lat=16, r=0.66)), (2.4, dict(lon=-40, lat=42, r=0.74)), (4, dict(lon=-86, lat=58, r=0.72)))
+    globe(s, (0, dict(lon=-14, lat=16, r=0.62)), (1, dict(lon=-34, lat=2, r=0.62)), (1.9, dict(lon=-34, lat=4, r=0.62)), (2.4, dict(lon=-40, lat=42, r=0.74)), (4, dict(lon=-86, lat=58, r=0.72)))
     for lat, w, e, c, t, y in ((0, 1, 2.3, TEAL, "1,670 KM/H", 0), (59.9, "Oslo", 9, ORANGE, "835 KM/H", 0)):
         p = s.key((1.05 if lat == 0 else 2.35, 0), (2.0 if lat == 0 else 3.9, 1), ease=lambda x: x)
         a = 1 - smooth((s.bt - e) / 0.2)
@@ -259,7 +259,7 @@ Now look straight south. That's {Kiritimati|Kirris-mass Island}, where all of th
 The two are almost on the same line of longitude. Same sun, same time of day, and one full day apart.
 """, level=[(0, 1300), (0.35, 1439.5), (0.5, 1440), (3, 1446)], hud=hud, sfx=[("bell", 0.5)], music=1.5)
 def hawaii(s):
-    globe(s, (0, dict(lon=-146, lat=24, r=0.70)), (1, dict(lon=-157.6, lat=12, r=1.35)), (3, dict(lon=-157.6, lat=12, r=1.55)))
+    globe(s, (0, dict(lon=-146, lat=24, r=0.70)), (1, dict(lon=-157.6, lat=8, r=1.20)), (3, dict(lon=-157.6, lat=8.4, r=1.36)))
     fireworks(s, 1.2)
     tag(s, *HAWAII, "HONOLULU", 0.3, sub="FRI 1 JAN, 00:00", side="t")
     tag(s, *KIRI, "KIRITIMATI", 1.05, sub="SAT 2 JAN, 00:00", side="r", color=GOLD)
@@ -273,11 +273,11 @@ Eight hours later, it landed in Honolulu. Local time: a quarter past ten in the 
 Everybody on board got their new year back.
 """, level=[(0, 1446)], sfx=[("whoosh", 0), ("hit", 1.6), ("hit", 2.5)], music=1.6)
 def plane(s):
-    globe(s, (0, dict(lon=-172, lat=-10, r=0.60)), (1.4, dict(lon=-176, lat=-10, r=0.66)), (4, dict(lon=-172, lat=-9, r=0.64)))
+    globe(s, (0, dict(lon=-172, lat=-18, r=0.60)), (1.4, dict(lon=-176, lat=-20, r=0.64)), (4, dict(lon=-172, lat=-19, r=0.62)))
     akl = (174.78, -37.0)
     s.route([(180, 30), (180, -60)], 1, color=WHITE, w=3, head=False, a=0.35, dash=(14, 14))
     s.route(great_circle(akl, HAWAII), s.key((1.55, 0), (2.7, 1)), w=8)
-    tag(s, *akl, "AUCKLAND", 0.4, sub="1 JAN 2018, 00:05" if s.bt > 1.5 else None, side="b")
+    tag(s, *akl, "AUCKLAND", 0.4, sub="1 JAN 2018, 00:05" if s.bt > 1.5 else None, side="l")
     tag(s, *HAWAII, "HONOLULU", 2.1, sub="31 DEC 2017, 10:16", side="t", color=GOLD)
     s.big("2018 › 2017", 600, "landed", size=150, color=GOLD, x=1500)
 
@@ -310,10 +310,10 @@ def fifty(s):
     X = lambda h: x0 + (x1 - x0) * h / 50
     a = s.rise(0.1, 0.5)
     for h in range(0, 51, 10):
-        p.line([(X(h), 300), (X(h), 800)], WHITE, 2, 0.22 * a)
-        p.text(str(h), X(h), 850, 40, WHITE, TEXT, "c", 0.8 * a)
-    p.text("HOURS SINCE THE FIRST MIDNIGHT", X(25), 900, 32, SAND, TEXT, "c", 0.9 * a, spacing=1.2)
-    for y, n, h0, start in ((360, "KIRITIMATI", 0, 0.12), (510, "LONDON", 14, 0.55), (660, "BAKER ISLAND", 26, 1.15)):
+        p.line([(X(h), 290), (X(h), 730)], WHITE, 2, 0.22 * a)
+        p.text(str(h), X(h), 776, 40, WHITE, TEXT, "c", 0.8 * a)
+    p.text("HOURS SINCE THE FIRST MIDNIGHT", X(25), 824, 32, SAND, TEXT, "c", 0.9 * a, spacing=1.2)
+    for y, n, h0, start in ((335, "KIRITIMATI", 0, 0.12), (470, "LONDON", 14, 0.55), (605, "BAKER ISLAND", 26, 1.15)):
         g = s.key((start, 0), (start + 0.35, 1))
         p.text(n, x0 - 24, y + 62, 44, WHITE, BOLD, "r", a)
         p.rect(X(h0), y, (X(h0 + 24) - X(h0)) * g, 90, GOLD if n != "LONDON" else TEAL, a, 12)
