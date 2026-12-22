@@ -20,6 +20,7 @@ NILE = ((20, 35, 40, 18, 8), dict(exaggeration=9))
 STEPPE = ((78, 57, 129, 36, 6), dict(exaggeration=12))
 SIBERIA = ((48, 76, 150, 42, 6), dict(exaggeration=14))
 CANADA = ((-150, 77, -45, 30, 6), dict(exaggeration=14))
+ALERT = ((-92, 83.7, -48, 78.8, 6), dict(exaggeration=5))
 CHINA = ((68, 57, 142, 12, 6), dict(exaggeration=12))
 AMAZON = ((-79, 12, -42, -15, 7), dict(exaggeration=12))
 OZ = ((108, -6, 159, -47, 6), dict(exaggeration=14))
@@ -135,12 +136,14 @@ Then the ice of Greenland, and the far north.
 Then the Sahara, and Arabia, and the middle of Australia.
 And when it stops, half of all the land on the planet is under water.
 Number of people who had to move? Zero.
-""", hud=lambda s: flood(s, s.rise(0.45, 0.6), wet=s.bt > 4.95), sfx=[("drone", 0), ("rush", 1, dict(dur=3.5)), ("rush", 2, dict(dur=3.5)), ("rush", 3, dict(dur=4.5)), ("stop", "stops"), ("hit", "Zero")], music=[(0, 0.8), (1, 1.8), (4, 0.6), (5, 1.2)], tail=0.7)
+And there's still a whole football pitch left, for every person on Earth.
+""", hud=lambda s: flood(s, s.rise(0.45, 0.6), wet=s.bt > 4.95), sfx=[("drone", 0), ("rush", 1, dict(dur=3.5)), ("rush", 2, dict(dur=3.5)), ("rush", 3, dict(dur=4.5)), ("stop", "stops"), ("hit", "Zero")], music=[(0, 0.8), (1, 1.8), (4, 0.6), (5, 1.2), (6, 1.8)], tail=0.7)
 def deluge(s):
     g, n, d, r, o = (s.on(w) for w in ("Greenland", "north", "Sahara", "Arabia", "Australia"))
     s.front = water(s.key((0.95, 0.0), (1.92, 0.095), (g - 0.05, 0.10), (n + 0.1, 0.19), (3.0, 0.20), (d + 0.1, 0.25), (r + 0.05, 0.31), (o, 0.36), (4.0, 0.46), (4.8, 1.0)))
     empty.globe(s, (0, G(16, 12, 0.45)), (0.5, G(10, -10, 0.45)), (0.97, G(0, -80, 0.50)), (1.88, G(24, -76, 0.52)), (g, G(-42, 66, 0.52)), (n + 0.06, G(-60, 80, 0.54)), (d + 0.02, G(12, 24, 0.56)), (r + 0.02, G(36, 22, 0.56)),
-                (o + 0.04, G(134, -24, 0.56)), (4.1, G(128, -8, 0.48)), (4.8, G(72, 34, 0.45)), (6, G(30, 26, 0.45)), front=s.front, gold=0.55)
+                (o + 0.04, G(134, -24, 0.56)), (4.1, G(128, -8, 0.48)), (4.8, G(72, 34, 0.45)), (6, G(30, 26, 0.45)), (7, G(4, 24, 0.47)), front=s.front, gold=0.55)
+    s.big("1.2 PITCHES EACH", 200, "football", size=130, x=1240)
 
 
 # ------------------------------------------------------------------ desert islands
@@ -227,11 +230,17 @@ def russia(s):
 @F.scene("""
 Canada loses even more. Eighty-one percent.
 The north is called Nunavut. It's bigger than Mexico. It had fifty-one thousand hexagons. It has a hundred and fifty-four.
+One of them is Alert, the most northern place on Earth where people live all year. The nearest village is seven hundred kilometres away.
 And everybody else is pressed up against the American border, as if they're trying to stay warm.
-""", sfx=[("rush", 0, dict(dur=2.6)), ("hit", "Eighty"), ("stop", "hundred"), ("whoosh", 2)], music=[(0, 1.6), (1, 1.0), (2, 1.8)])
+""", sfx=[("rush", 0, dict(dur=2.6)), ("hit", "Eighty"), ("stop", "hundred"), ("wind", 2), ("whoosh", 3)], music=[(0, 1.6), (1, 1.0), (2, 0.8), (3, 1.8)])
 def canada(s):
+    if 2 <= s.bt < 3:
+        empty.fly(s, ALERT, (2, cam(-66, 81.9, 520, 54, 0)), (3, cam(-63.5, 82.25, 260, 44, 12)), gold=0.3)
+        s.pin(-62.35, 82.5, "ALERT", 2.05, side="t", size=70)
+        s.big("NEAREST VILLAGE: 700 KM", 200, "seven", 2.99, size=130)
+        return
     u = s.key((0.0, 0), (0.75, 1))
-    empty.fly(s, CANADA, (0, cam(-96, 58, 5600, 60, 0)), (1, cam(-94, 64, 4300, 56, 0)), (2, cam(-92, 66, 3300, 52, 0)), (3, cam(-97, 51.5, 3500, 52, 0)), front=water(0.05 + 0.95 * u), gold=0.6)
+    empty.fly(s, CANADA, (0, cam(-96, 58, 5600, 60, 0)), (1, cam(-94, 64, 4300, 56, 0)), (2, cam(-92, 66, 3300, 52, 0)), (3, cam(-95, 56, 4000, 54, 0)), (4, cam(-97, 51.0, 3300, 52, 0)), front=water(0.05 + 0.95 * u), gold=0.6)
     s.big("−81%", 210, "Eighty", 0.98, size=190, color=ORANGE)
     label(s, -94, 66.5, "NUNAVUT", "Nunavut", "had", 96)
     s.big("51,265 HEXAGONS", 200, "fifty", s.on("hundred"), size=140)
@@ -428,7 +437,7 @@ def pieces(s):
     ga = s.rise(3.0, 0.5) * (1 - s.key((3.9, 0), (4.0, 1)))
     gb = s.rise(4.05, 0.5)
     am = s.key((3.95, 0), (4.15, 1))
-    empty.globe(s, (0, G(20, 20, 0.45)), (1, G(48, 34, 0.47)), (2, G(66, 34, 0.50)), (3, G(70, 32, 0.52)), (3.2, G(30, -6, 0.47)), (3.92, G(28, -11, 0.47)), (4.25, G(-80, 14, 0.54)), (5, G(-78, 10, 0.66)),
+    empty.globe(s, (0, G(20, 20, 0.45)), (1, G(48, 34, 0.47)), (2, G(66, 34, 0.50)), (3, G(70, 32, 0.52)), (3.12, G(30, -14, 0.46)), (3.92, G(28, -17, 0.46)), (4.25, G(-80, 14, 0.54)), (5, G(-78, 10, 0.66)),
                 gold=0.4, quiet=0.5 * max(g1, ga, gb), glow={1: 0.55 * max(g1, 0.6 * ga), 2: 0.55 * ga, 3: 0.55 * gb, 4: 0.55 * gb})
     s.big("51,179 ISLANDS", 190, "fifty", 0.985, size=150)
     s.big("4.9 BILLION PEOPLE", 190, "five", 1.985, size=150)
@@ -481,7 +490,7 @@ def level(s):
 @F.scene("""
 Now the water comes up again. At ten people per square kilometre, almost eighty percent of the land is gone. And ninety-nine percent of us are still dry.
 At a hundred, more than ninety percent is gone. And every country on Earth still has at least one island.
-At nine hundred, there's one percent left. And half of humanity is standing on it.
+At nine hundred, there's one percent left. And half of humanity is standing on it. That's about four hundred square metres each.
 """, sfx=[("rush", 0, dict(dur=5.0)), ("rush", 1, dict(dur=4.0)), ("rush", 2, dict(dur=3.5)), ("hit", "half")], music=[(0, 1.6), (1, 1.8), (2, 2.4)], tail=0.9,
          hud=lambda s: raised(s, level(s), s.rise(0.03, 0.5), s.rise("every", 0.4)))
 def raise_it(s):
@@ -546,7 +555,7 @@ def other_half(s):
 @F.scene("""
 We've done the opposite, too. We drained the ocean, until you could walk to every country on Earth.
 That film is right here.
-[4.5]
+[5.6]
 """, level=[(0, 0)], sfx=[("whoosh", 0)], music=[(0, 1.8), (1, 2.0), (2, 1.2)], cut="dip")
 def outro(s):
     u = s.key((0.2, 0), (1.6, 1))

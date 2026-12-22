@@ -20,6 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+if "render" in sys.argv[2:3]:
+    os.environ["NUMBA_NUM_THREADS"] = "1"                 # one core per worker; must be set before numba starts its threads
 
 
 def load(name, voice="timing", captions=None):
@@ -55,7 +57,6 @@ def render(F, name, voice, captions, jobs=4, scene=None, k=None):
     out.mkdir(parents=True, exist_ok=True)
     chunks = [c for c in F.chunks() if scene is None or c[2].startswith(scene + "-")]
     todo = [(name, F.slug, voice, captions, a, b, str(out / f"{c}.mp4"), k) for a, b, c in chunks if not (out / f"{c}.mp4").exists()]
-    os.environ["NUMBA_NUM_THREADS"] = "1"
     done = 0
     with ProcessPoolExecutor(jobs) as ex:
         for n in ex.map(_work, sorted(todo, key=lambda j: j[4] - j[5])):
