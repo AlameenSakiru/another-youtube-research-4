@@ -58,7 +58,33 @@ Goal set by the channel owner: the subscribers and watch time for monetization w
 - First-week views of "What if YOU" videos by new channels: half under 543, best quarter above 16K, best tenth above 76K, best twentieth above 194K. A few hits decide everything.
 - Fastest example: Elyas, 9 days old, 8 videos, 1,610 subscribers, 842K views.
 
+## Does YouTube accept these channels? (added after the owner said a refusal is not acceptable)
+`tools/accepted.py` looks for the public "Join" button (paid memberships). It only exists inside the Partner Program, and the payment data behind it was confirmed on every young channel listed below. Switching it on is optional, so each share is a minimum. It proves at least the first level of the program, not advertising income. A missing button does not mean a refusal.
+
+| Niche | Channels up to a year old with 1,000+ subscribers | Join button |
+|---|---|---|
+| Mysteries | 13 | 4 (31%) |
+| Psychology | 15 | 4 (27%) |
+| **"What if YOU" stories** | 38 | **9 (24%)** |
+| Military | 21 | 4 (19%) |
+| True crime | 19 | 3 (16%) |
+| Survival stories | 27 | 4 (15%) |
+| Philosophy | 36 | 5 (14%) |
+| Roblox and Minecraft | 29 | 3 (10%) |
+| "What if" maps | 33 | 3 (9%) |
+| Business | 12 | 1 (8%) |
+| Simulation | 29 | 2 (7%) |
+| Animals | 19 | 1 (5%) |
+| Countryballs | 42 | 1 (2%) |
+| Mafia and romance audio | 45 | 1 (2%) |
+| Revenge stories | 41 | 0 |
+| Body and health; space; urban legends; quizzes; history | 22; 12; 13; 12; 5 | 0 |
+
+- Only "What if YOU" does well on both questions: growth in 14 days and acceptance.
+- A wider sample of the same niche: of 59 "What if YOU" channels up to 90 days old with 1,000+ subscribers, 9 have the button. Youngest: GLITCHLUCK (27 days), StewyVerse (38), Glowing Hoodie (38), Doll Theory (48), Hypo Room (51), The Answer Lab (52). All were created after late September 2026, so they were accepted during or after the November wave.
+- Countryballs are therefore a weak backup.
+
 ## Risks
-- Approval: story and animation channels were hit hard in November 2026 (https://cliptude.com/learn/youtube-demonetized/). A countryball storyteller with 440K subscribers says it lost monetization in April 2026 (https://x.com/AnimeVersus_X/status/2048322981517291648).
+- Approval: story and animation channels were reported as hit hard in November 2026 (https://cliptude.com/learn/youtube-demonetized/). A countryball storyteller with 440K subscribers says it lost monetization in April 2026 (https://x.com/AnimeVersus_X/status/2048322981517291648).
 - Income: about $0.90 to $1.80 per 1,000 views (vidIQ model).
 - The wave is about two months old and may fade.
