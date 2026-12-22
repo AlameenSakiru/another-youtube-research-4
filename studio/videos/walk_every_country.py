@@ -7,7 +7,7 @@ from sound import Score
 F = Film("01-walk-to-every-country", "We Drained the Ocean Until You Could Walk to Every Country", count_start=("today", 0.35, 1.95),
          music=Score(tempo=84, chords=[[38, 57, 60, 64, 65], [34, 58, 62, 65, 69], [41, 57, 60, 65, 67], [36, 55, 60, 64, 67]], lead="kalimba", groove="pulse", bright=1250, seed="deep"))
 INTENSITY = dict(opening=0.7, today=1.4, promise=2.2, rules=1.6, lanka=1.4, doggerland=1.2, bering=2.2, stall=[(0, 2.2), (2.9, 2.2), (3, 0.05)], edge=1.6, nothing=0.25, iceland=1.8,
-                 caribbean=1.9, australia=1.4, islands=2.0, door=1.8, ridge=2.3, air=1.5, four=1.0, tuvalu=[(0, 1.0), (0.8, 0.4), (1, 2.6), (3, 2.2)], walk=1.0, refill=0.45, turn=0.35, outro=1.8)
+                 caribbean=1.9, australia=1.4, islands=2.0, door=1.8, ridge=2.3, air=1.5, four=1.0, tuvalu=[(0, 1.0), (0.8, 0.4), (1, 2.6), (3, 2.2)], walk=1.0, ball=0.9, refill=0.45, turn=0.35, outro=1.8)
 ROUTE = json.load(open(HERE / "data" / "routes.json"))
 PARIS = (2.35, 48.85)
 
@@ -59,21 +59,26 @@ def opening(s):
 
 
 @F.scene("""
-At today's sea level, {125|a hundred and twenty-five} countries are already open.
+At today's sea level, {126|a hundred and twenty-six} countries are already open.
 Leave Paris on foot, never touch the sea, and you can reach every one of their capitals.
-The other {70|seventy} are behind water.
-""", level=[(0, 0)], hud=dict(tape=False), sfx=[("ticks", 0.35)])
+One of them only just made it. In January, Equatorial Guinea moved its capital from an island to the mainland.
+The other {69|sixty-nine} are behind water.
+""", level=[(0, 0)], hud=dict(tape=False), sfx=[("ticks", 0.35), ("hit", 2.5)])
 def today(s):
-    s.globe((0, dict(lon=2, lat=38, r=0.47)), (1.9, dict(lon=52, lat=26, r=0.47)), (3, dict(lon=178, lat=2, r=0.47)), lit=s.lit())
-    s.pin(*PARIS, "PARIS", 0.1, end=2.0, side="l")
-    a = s.window(2.15, 3.2)
+    s.globe((0, dict(lon=2, lat=38, r=0.47)), (1.2, dict(lon=46, lat=26, r=0.47)), (2.15, dict(lon=9, lat=3, r=1.9)), (2.9, dict(lon=9.4, lat=2.8, r=2.3)), (3.35, dict(lon=178, lat=2, r=0.47)), (4, dict(lon=182, lat=2, r=0.47)), lit=s.lit())
+    s.pin(*PARIS, "PARIS", 0.1, end=1.6, side="l")
+    if 1.8 < s.bt < 3.2:
+        s.pin(8.78, 3.75, "MALABO", 2.1, sub="CAPITAL UNTIL JANUARY 2026", side="l", color=TEAL, end=3.0)
+        s.pin(10.82, 1.59, "CIUDAD DE LA PAZ", 2.45, sub="CAPITAL NOW", side="r", end=3.0)
+        s.route([(8.78, 3.75), (9.9, 3.1), (10.82, 1.59)], s.key((2.4, 0), (2.75, 1)), w=8, a=1 - smooth((s.bt - 2.95) / 0.1))
+    a = s.window(3.3, 4.5)
     for lon, lat, n in ((174.8, -41.3, "NEW ZEALAND"), (178.4, -18.1, "FIJI"), (139.7, 36, "JAPAN"), (134, -25, "AUSTRALIA"), (-157, 1.9, "KIRIBATI")):
         x, y = s.at(lon, lat)
         s.pen.text(n, x, y, 34, WHITE, BOLD, "c", a, shadow=0.95)
 
 
 @F.scene("""
-Thirty-one of those fall in the first sixty metres.
+Thirty of those fall in the first sixty metres.
 One takes a thirteen-thousand-kilometre detour.
 Four arrive through the same hidden door.
 And the last one won't open until the ocean is almost gone.
@@ -82,7 +87,7 @@ And the last one won't open until the ocean is almost gone.
 def promise(s):
     if s.bt < 1:
         s.fly(BERING, (0, cam(191, 63.5, 3300, 62, 0)), (1, cam(191, 65, 2500, 54, 6)), lit={**lit_codes(["US"], s.rise(0.45, 0.6) * 0.8), **lit_codes(["RU"], 0.5)})
-        s.big("31 COUNTRIES", 880, 0.05, size=150)
+        s.big("30 COUNTRIES", 880, 0.05, size=150)
         s.big("IN 60 METRES", 985, 0.05, size=80, color=SAND)
     elif s.bt < 2:
         s.globe((1, dict(lon=-20, lat=66, r=0.62)), (2, dict(lon=-60, lat=72, r=0.56)), lit=everyone(s, 0.2))
@@ -105,6 +110,16 @@ def atolls(ctx, a):
         p = ctx.at(np.where(r[:, 0] < 0, r[:, 0] + 360, r[:, 0]), r[:, 1])
         ctx.pen.poly([p], SAND, a)
         ctx.pen.line(p, WHITE, 2.5, a, close=True)
+
+
+def droplet(ctx, x, y, r):
+    """The removed water as one sphere, to the same scale as the planet beside it."""
+    import skia
+    from look import argb
+    p = skia.Paint(Shader=skia.GradientShader.MakeRadial(skia.Point(x - r * 0.35, y - r * 0.4), r * 1.5, [argb(c).toColor() for c in ("#9BE3F0", "#2A9FC4", "#0D4E85", "#072A55")], [0.0, 0.35, 0.75, 1.0]))
+    p.setAntiAlias(True)
+    ctx.pen.circle(x, y, r * 1.12, "#6fb7ff", 0.35, blur=r * 0.35)
+    ctx.pen.c.drawCircle(x, y, r, p)
 
 
 def lit_codes(codes, v):
@@ -252,7 +267,7 @@ def caribbean(s):
 
 @F.scene("""
 Thirteen hundred metres. Australia.
-This trench is the reason tigers live on one side and kangaroos on the other.
+Deep water between Asia and Australia is why tigers live on one side, and kangaroos on the other.
 In every ice age the sea fell, by up to a hundred and thirty metres. It was never enough to close this gap.
 So the first Australians can't have walked. Around fifty thousand years ago, they crossed open water, at least once for close to a hundred kilometres.
 They reached country number {173|a hundred and seventy-three} with the sea still in the way.
@@ -357,6 +372,24 @@ def walk(s):
     s.fly(PACIFIC, (0, cam(174.5, -13.5, 1500, 30, 24)), (3, cam(177.5, -10.2, 1000, 24, 10)), lit=s.lit(), fog=(1.1, 2.6))
     for i, (w, n) in enumerate((("cables", "99% OF INTERCONTINENTAL DATA"), ("three", "3,000,000 SHIPWRECKS"), ("few", "A FEW MM PER 1,000 YEARS"))):
         s.big(n, 190, w, i + 0.97, size=100)
+
+
+@F.scene("""
+So where did we put all that water? Here.
+This is ninety-five percent of the ocean, rolled into a ball. It's about {1,340|thirteen hundred and forty} kilometres across.
+It would fit between Paris and Warsaw.
+We think of the oceans as endless. But if the Earth were an apple, they would be thinner than the skin.
+""", level=[(0, -4614)], sfx=[("swell", 0.9), ("boom", 1)], gap=0.4, music=0.9)
+def ball(s):
+    s.globe((0, dict(lon=10, lat=30, r=0.44, cx=0.5)), (1, dict(lon=-4, lat=24, r=0.40, cx=0.37)), (4, dict(lon=-34, lat=16, r=0.40, cx=0.37)), lit=everyone(s, 0.24))
+    g = s._globe
+    k = back(s.since("Here") / 0.8) * 1.0
+    if k > 0:
+        droplet(s, g["x"] + g["r"] + 330, g["y"] - 40, g["r"] * 670.5 / 6371 * k)
+        x, y = g["x"] + g["r"] + 330, g["y"] - 40
+        s.pen.text("95% OF THE OCEAN", x, y + 130, 66, WHITE, HEAD, "c", s.rise("ball", 0.4), shadow=0.8)
+        s.pen.text("1,340 KM ACROSS", x, y + 186, 50, SAND, BOLD, "c", s.rise("across", 0.4), shadow=0.8)
+    s.big("THINNER THAN AN APPLE'S SKIN", 190, "skin", size=96, color=TEAL)
 
 
 # ------------------------------------------------------------------ the turn

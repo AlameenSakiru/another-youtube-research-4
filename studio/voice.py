@@ -78,3 +78,13 @@ class Recorded:
         est = Timing().say(text)
         k = (len(x) / SR) / est.dur
         return Clip(len(x) / SR, [(a * k, b * k) for a, b in est.words], x)
+
+
+def get(name):
+    """timing | a folder with your own recordings | the name of a neural voice (see speak.py)."""
+    if name == "timing":
+        return Timing()
+    if Path(name).is_dir():
+        return Recorded(name)
+    from speak import Neural
+    return Neural(name)

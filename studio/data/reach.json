@@ -320,6 +320,16 @@
 "gate": null
 },
 {
+"code": "GQ",
+"name": "Equatorial Guinea",
+"capital": "Ciudad de la Paz",
+"lon": 10.82,
+"lat": 1.59,
+"grid_drop": 0,
+"drop": 0,
+"gate": null
+},
+{
 "code": "ER",
 "name": "Eritrea",
 "capital": "Asmara",
@@ -1640,19 +1650,6 @@
 "gate": [
 -171.562,
 64.525
-]
-},
-{
-"code": "GQ",
-"name": "Equatorial Guinea",
-"capital": "Malabo",
-"lon": 8.783278,
-"lat": 3.750015,
-"grid_drop": 59,
-"drop": 60,
-"gate": [
-8.899,
-3.941
 ]
 },
 {

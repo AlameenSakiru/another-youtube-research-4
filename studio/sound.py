@@ -325,14 +325,14 @@ def mix(film, path, music=True, target=-14.0):
             y, off = fx(kind, o.get("dur"), zlib.crc32(f"{film.slug}{s.name}{i}".encode()) % 997)
             add(effects, y * o.get("gain", 1.0), s.start + s.sec(at) + off)
     if film.count_start or any(s.hud and s.level_keys and not callable(s.hud) for s in film.scenes):   # a rising note for every country reached
-        scale = [0, 2, 4, 7, 9]
-        last, k = -9, 0
+        scale, _ = [0, 2, 4, 7, 9], film.crossings
+        last, k, n0 = -9, 0, sum(r["drop"] == 0 for r in film.rows)
         for j, t in enumerate(sorted(film.crossings.values())):
             if t - last < 0.075:
                 continue
             last = t
             m = 62 + 12 * (k % 15 // 5) + scale[k % 5]
-            add(effects, pluck(m + 5, 0.17 if j < 124 else 0.34, "marimba" if j < 124 else "glass", 0.35 + 0.3 * (k % 3) / 2, 1.0), t)
+            add(effects, pluck(m + 5, 0.17 if j < n0 else 0.34, "marimba" if j < n0 else "glass", 0.35 + 0.3 * (k % 3) / 2, 1.0), t)
             k += 1
     speech = np.abs(voice).max() > 0
     if speech:
@@ -377,3 +377,14 @@ def mix(film, path, music=True, target=-14.0):
                     "-ar", "48000", "-c:a", "pcm_s16le", str(path)], check=True)
     raw.unlink()
     return loudness(path)
+
+
+def signature(film):
+    """Changes whenever anything that affects the soundtrack changes."""
+    film.timeline
+    parts = [Path(__file__).read_text(), repr(film.music), str(film.dur), film.slug]
+    for s in film.scenes:
+        parts += [s.name, str(s.start), str(s.b), str(s.e), str(s.sfx), str(s.music)] + [f"{t}:{c.dur}:{0 if c.audio is None else zlib.crc32(c.audio.tobytes())}" for t, c in s.clips]
+    if film.count_start:
+        parts.append(json.dumps(film.crossings, sort_keys=True))
+    return str(zlib.crc32("|".join(parts).encode()))

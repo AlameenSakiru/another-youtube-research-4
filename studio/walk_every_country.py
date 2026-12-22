@@ -26,8 +26,8 @@ PARIS = (2.35, 48.85)
 DY, DX = (-1, 1, 0, 0, -1, -1, 1, 1), (0, 0, -1, 1, -1, 1, -1, 1)
 
 # Published depths for shallow straits: Adam's Bridge 1-10 m, Drogden sill ~8 m,
-# Bering sill 53 m (Jakobsson et al. 2017; Farmer et al. 2023), Bioko channel ~60 m.
-PUBLISHED = {"LK": 10, "BH": 5, "DK": 8, "ID": 30, "GB": 35, "BN": 40, "IE": 50, "TT": 55, "GQ": 60, "NL": 0}
+# Bering sill 53 m (Jakobsson et al. 2017; Farmer et al. 2023).
+PUBLISHED = {"LK": 10, "BH": 5, "DK": 8, "ID": 30, "GB": 35, "BN": 40, "IE": 50, "TT": 55, "NL": 0}
 AMERICAS = 53
 NAMES = {"AE": "United Arab Emirates", "AU": "Australia", "FM": "Micronesia", "CV": "Cabo Verde", "ST": "São Tomé & Príncipe",
          "VC": "St Vincent & Grenadines", "KN": "St Kitts & Nevis", "AG": "Antigua & Barbuda", "BN": "Brunei", "TT": "Trinidad & Tobago",
@@ -37,7 +37,8 @@ NAMES = {"AE": "United Arab Emirates", "AU": "Australia", "FM": "Micronesia", "C
          "TZ": "Tanzania", "VN": "Vietnam", "MD": "Moldova", "IR": "Iran", "CI": "Côte d'Ivoire", "DO": "Dominican Republic", "SK": "Slovakia"}
 CAPITALS = {"NL": ("Amsterdam", 4.90, 52.37), "JP": ("Tokyo", 139.69, 35.69), "PH": ("Manila", 120.98, 14.60), "LK": ("Colombo", 79.86, 6.93),
             "AU": ("Canberra", 149.13, -35.28), "BO": ("Sucre", -65.26, -19.04), "CL": ("Santiago", -70.65, -33.45), "NR": ("Yaren", 166.92, -0.55),
-            "PS": ("Ramallah", 35.20, 31.90), "US": ("Washington, D.C.", -77.04, 38.90), "ZA": ("Pretoria", 28.19, -25.75), "GB": ("London", -0.12, 51.50)}
+            "PS": ("Ramallah", 35.20, 31.90), "US": ("Washington, D.C.", -77.04, 38.90), "ZA": ("Pretoria", 28.19, -25.75), "GB": ("London", -0.12, 51.50),
+            "GQ": ("Ciudad de la Paz", 10.82, 1.59)}      # moved from the island city of Malabo by decree, January 2026
 
 
 @njit(cache=True)
