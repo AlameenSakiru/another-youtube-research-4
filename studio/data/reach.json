@@ -81,8 +81,8 @@
 },
 {
 "code": "KZ",
-"name": "Baikonur Cosmodrome",
-"capital": "Nur-Sultan",
+"name": "Kazakhstan",
+"capital": "Astana",
 "lon": 71.427774,
 "lat": 51.181125,
 "grid_drop": 0,
@@ -241,7 +241,7 @@
 },
 {
 "code": "FR",
-"name": "Clipperton Island",
+"name": "France",
 "capital": "Paris",
 "lon": 2.33139,
 "lat": 48.868639,
@@ -1394,7 +1394,7 @@
 },
 {
 "code": "BR",
-"name": "Brazilian Island",
+"name": "Brazil",
 "capital": "Brasília",
 "lon": -47.917998,
 "lat": -15.781394,

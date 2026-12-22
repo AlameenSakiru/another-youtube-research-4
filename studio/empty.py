@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -20,7 +21,7 @@ from numba import njit, prange
 import earth
 import film
 from earth import CACHE, ramp
-from look import BOLD, HEAD, INK, ORANGE, SAND, TEAL, TEXT, WHITE, clamp, grade, smooth, track
+from look import BOLD, HEAD, INK, MIST, ORANGE, SAND, TEAL, TEXT, WHITE, YELLOW, back, clamp, grade, lerp, out, smooth, track
 
 HERE = Path(__file__).parent
 FOLDER = CACHE / "empty"
@@ -65,6 +66,13 @@ def pieces(rings):
     return [g for g in flat if not g.is_empty and g.geom_type in ("Polygon", "MultiPolygon")]
 
 
+def _save(path, **arrays):
+    """Write a cache file in one go, so that parallel workers never read half a file."""
+    tmp = path.with_name(f"{path.stem}.{os.getpid()}.tmp.npz")
+    np.savez(tmp, **arrays)
+    tmp.replace(path)
+
+
 def build(gpkg):
     import sqlite3
 
@@ -80,7 +88,12 @@ def build(gpkg):
     H, P = np.array([int(a, 16) for a, _ in rows], np.uint64), np.array([b for _, b in rows], np.float32)
     o = np.argsort(H)
     H, P = H[o], P[o]
-    C = earth.countries("10m")
+    C = [dict(name=c["name"], rings=c["rings"]) for c in earth.countries("10m")]
+    sf = earth._read("ne_10m_admin_0_countries")                   # earth.py leaves out the parts of France overseas
+    for q in sf.iterShapeRecords():
+        if q.record["ISO_A2_EH"] == "FR" and q.record["NAME_LONG"] == "France":
+            pts, parts = np.array(q.shape.points), list(q.shape.parts) + [len(q.shape.points)]
+            C.append(dict(name="France overseas", rings=[r for a, b in zip(parts, parts[1:]) if not ((r := pts[a:b])[:, 0].mean() > -10 and r[:, 1].mean() > 38)]))
     names = [c["name"] for c in C]
     got = [cells_of(p) if (p := pieces(c["rings"])) else np.empty(0, np.uint64) for c in C]
     u, ix = np.unique(np.concatenate(got), return_index=True)
@@ -120,7 +133,7 @@ def build(gpkg):
     isl = np.zeros(len(cell), np.int32)
     isl[home] = order[lab] + 1
     FOLDER.mkdir(parents=True, exist_ok=True)
-    np.savez(FOLDER / "cells.npz", cell=cell, who=who, land=land, pop=pop, area=area, lat=lat, lon=lon, far=far, isl=isl)
+    _save(FOLDER / "cells.npz", cell=cell, who=who, land=land, pop=pop, area=area, lat=lat, lon=lon, far=far, isl=isl)
     json.dump(names, open(FOLDER / "names.json", "w"))
     print(len(cell), "hexagons,", int(home.sum()), "with people,", n, "islands")
 
@@ -160,7 +173,7 @@ def dry(elev, ids, lon, lat):
 @lru_cache(maxsize=1)
 def world():
     """(elev, light, far, people) per pixel of an 8192 x 4096 map, plus the island and country codes."""
-    path = FOLDER / "world3.npz"
+    path = FOLDER / "world4.npz"
     w = earth.World()
     H, W = w.elev.shape
     if not path.exists():
@@ -180,7 +193,7 @@ def world():
         people[~ground] = -400
         isl = np.minimum(c["isl"][idx], 255).astype(np.uint8)
         isl[~ground] = 0
-        np.savez(path, far=far, people=people, isl=isl, ground=ground)
+        _save(path, far=far, people=people, isl=isl, ground=ground)
     z = np.load(path)
     return w, z["far"], z["people"], z["isl"], z["ground"]
 
@@ -388,7 +401,7 @@ class Ground:
         lon = (r.tx * 256 + np.arange(W) + 0.5) / r.size_px * 360 - 180
         y = (r.ty * 256 + np.arange(H) + 0.5) / r.size_px
         lat = np.degrees(np.arctan(np.sinh(math.pi * (1 - 2 * y))))
-        path = FOLDER / f"region-{hashlib.sha1(json.dumps([a[:5], 8]).encode()).hexdigest()[:14]}.npz"
+        path = FOLDER / f"region-{hashlib.sha1(json.dumps([a[:5], 9]).encode()).hexdigest()[:14]}.npz"
         if not path.exists():
             c = cells()
             wrap = (lon + 180) % 360 - 180
@@ -408,7 +421,7 @@ class Ground:
             rho = c["pop"] / c["area"]
             people = np.where(rho > 0, np.maximum(np.log10(np.maximum(rho, 1e-3)) * 1000, 0), -400).astype(np.float32)[idx]
             isl = np.minimum(c["isl"][idx], 255).astype(np.uint8)
-            np.savez(path, far=np.where(ground, far, 0).astype(np.float32), people=np.where(ground, people, -400).astype(np.float32), isl=np.where(ground, isl, 0).astype(np.uint8))
+            _save(path, far=np.where(ground, far, 0).astype(np.float32), people=np.where(ground, people, -400).astype(np.float32), isl=np.where(ground, isl, 0).astype(np.uint8))
         z = np.load(path)
         far, self.isl, self.mode = z["far"], z["isl"], mode
         ground = far != 0
@@ -491,6 +504,7 @@ def _globe(ctx, tex, codes, keys, painter):
     img[sy[keep], sx[keep], :3] = (rng.random(420)[keep, None] ** 2.2 * 190 + 30).astype(np.uint8)
     earth._air(img, rim, g.air)
     _finish(ctx, img, (W, H), 0.12, lambda lon, lat, m=None: g.project(v, lon, lat))
+    ctx._view = v
     ctx._globe = dict(x=c.get("cx", 0.5) * ctx.W, y=c.get("cy", 0.5) * ctx.H, r=c["r"] * min(ctx.W, ctx.H))
 
 
@@ -540,12 +554,12 @@ def height(people):
 def pack_people():
     import relief
     tex, isl = pack()
-    path = FOLDER / "people3.npz"
+    path = FOLDER / "people4.npz"
     if not path.exists():
         up = np.maximum(tex[..., 3], 0)
         soft = cv2.GaussianBlur(up, (0, 0), 0.9)
         light = relief.shade(soft / 4892 * 60, shadow_steps=36).astype(np.float32)
-        np.savez(path, soft=soft, light=light)
+        _save(path, soft=soft, light=light)
     z = np.load(path)
     land = tex[..., 2] != 0
     v = np.where(land, np.where(tex[..., 3] < 0, -400, z["soft"]), -400)
@@ -575,3 +589,279 @@ def fly_people(ctx, spec, *keys, minimum=1.0, q=0.8, fog=(1.5, 3.4), vignette=0.
     _paint_people(tex, F, height(minimum) if minimum > 1 else 0.0, 1.0, PEAK, LAND, NEW, OLD, SKY, img)
     _finish(ctx, img, size, vignette, lambda lon, lat, m=None: g.r.project(v, lon, lat, m))
     return g
+
+
+# ------------------------------------------------------------------ the numbers on screen
+def walk(a, b):
+    """Shortest dry walk between two places (lon, lat) over inhabited hexagons: (km, points) or None."""
+    import h3ronpy
+    import pyarrow as pa
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    c = cells()
+    i, j = (int(lookup(np.array([q[0]]), np.array([q[1]]))[0]) for q in (a, b))
+    if c["isl"][i] != c["isl"][j] or c["isl"][i] == 0:
+        return None
+    k = np.nonzero(c["isl"] == c["isl"][i])[0]
+    v = c["cell"][k]
+    ring = pa.array(h3ronpy.grid_disk(pa.array(v), 1, flatten=False))
+    src, val = np.repeat(np.arange(len(v)), np.diff(np.asarray(ring.offsets))), np.asarray(ring.values)
+    d = np.searchsorted(v, val)
+    d[d == len(v)] = 0
+    ok = (v[d] == val) & (d != src)
+    src, d = src[ok], d[ok]
+    la, lo = np.radians(c["lat"][k].astype(float)), np.radians(c["lon"][k].astype(float))
+    X = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1)
+    km = 2 * np.arcsin(np.linalg.norm(X[src] - X[d], axis=1) / 2) * RKM
+    s, t = int(np.searchsorted(k, i)), int(np.searchsorted(k, j))
+    dist, prev = dijkstra(coo_matrix((km, (src, d)), shape=(len(v), len(v))).tocsr(), indices=s, return_predecessors=True)
+    path = [t]
+    while path[-1] != s:
+        path.append(int(prev[path[-1]]))
+    P = np.stack([c["lon"][k][path[::-1]], c["lat"][k][path[::-1]]], 1).astype(float)
+    import shapely.geometry as sg
+    return float(dist[t]), [[round(x, 2), round(y, 2)] for x, y in sg.LineString(P).simplify(0.08).coords]
+
+
+def numbers():
+    """Everything the film counts -> data/empty.json."""
+    c, names = cells(), json.load(open(FOLDER / "names.json"))
+    who, pop, area, far, land = c["who"], c["pop"], c["area"], c["far"], c["land"]
+    code = {"France overseas": "-", **{x["name"]: x["a2"] for x in earth.countries("10m")}}
+    home, rho, A = pop >= 1, pop / area, float(area[land].sum())
+    front = [[k, round(1 - float(area[land & ~home & (far > k)].sum()) / A, 4)] for k in list(range(0, 41, 2)) + list(range(45, 101, 5)) + list(range(110, 301, 10)) + list(range(350, 1501, 50))]
+    rows = json.load(open(HERE / "data" / "reach.json"))
+    top = {}                                                       # most crowded hexagon per country
+    a2 = [code[n] for n in names]
+    small = {a2[i] for i in np.unique(who[who >= 0]) if area[who == i].sum() < 400}
+    for i in np.unique(who[home & (who >= 0)]):
+        top[a2[i]] = max(top.get(a2[i], 0), float(rho[(who == i) & home].max()))
+    for r in rows:
+        if r["code"] not in top or r["code"] in small:
+            j = lookup(np.array([r["lon"]]), np.array([r["lat"]]))[0]
+            top[r["code"]] = max(top.get(r["code"], 0), float(rho[j]) if j >= 0 else 0)
+    peak = np.array([top[r["code"]] for r in rows])
+    bar = []
+    for d in [0] + [round(10 ** (k / 20), 2) for k in range(0, 94)]:
+        m = home & (rho >= d)
+        bar.append([d, round(float(area[m & land].sum()) / A, 5), round(float(pop[m].sum() / pop.sum()), 4), int((peak >= max(d, 1e-6)).sum())])
+    kept, full = np.bincount(who[land], area[land] * home[land], len(names)), np.bincount(who[land], area[land], len(names))
+    rank = [[a2[i], names[i], round(float(full[i])), round(float(kept[i]))] for i in np.argsort(-full) if full[i] > 1e6 and names[i] != "Antarctica"]
+    share = []
+    for r in rows:
+        m = np.isin(who, [i for i, k in enumerate(a2) if k == r["code"]])
+        if not m.any():                                            # Vatican City: smaller than its hexagon
+            m[lookup(np.array([r["lon"]]), np.array([r["lat"]]))[0]] = True
+        on = m & land
+        lost = int((on & ~home).sum())
+        share.append([r["code"], 100 if lost == 0 else min(99, round(100 * float(area[on & home].sum() / area[on].sum())))])
+        assert lost or home[m].any(), r["name"]
+    share.sort(key=lambda q: q[1])
+    top26 = [[round(float(c["lon"][i]), 3), round(float(c["lat"][i]), 3), round(float(rho[i]))] for i in np.nonzero(rho >= 40000)[0]]
+    far_walk = walk((-9.14, 38.72), (121.47, 31.23))               # Lisbon to Shanghai
+    json.dump(dict(walk=dict(km=round(far_walk[0]), path=far_walk[1]), front=front, bar=bar, rank=rank, share=share, peaks=top26, islands=int(c["isl"].max()), hexagons=int(land.sum()), homes=int((land & home).sum())), open(HERE / "data" / "empty.json", "w"), separators=(",", ":"))
+    return data.cache_clear()
+
+
+@lru_cache(maxsize=1)
+def data():
+    return json.load(open(HERE / "data" / "empty.json"))
+
+
+def land_left(front):
+    """Share of all land that is still dry when everything further than `front` km from a person has sunk."""
+    f = np.array(data()["front"])
+    return float(np.interp(front, f[:, 0], f[:, 1]))
+
+
+def water(u):
+    """How far the flood has come when u of the way through: the front that makes the land disappear at an even pace."""
+    if u >= 1:
+        return 0.0
+    f = np.array(data()["front"])[::-1]                            # far to near, land left falls
+    end = f[-1, 1]
+    return float(np.interp(-(1 - clamp(u) * (1 - end)), -f[:, 1], f[:, 0]))
+
+
+def at_bar(density):
+    """(land left, people left, countries left) when only places with at least this many people per km2 stay."""
+    b = np.array(data()["bar"][1:])
+    x = math.log10(max(density, 1.0))
+    return tuple(float(np.interp(x, np.log10(b[:, 0]), b[:, k])) for k in (1, 2, 3))
+
+
+@lru_cache(maxsize=8)
+def hexagons(w, s, e, n):
+    """Corners (count, 7, 2), people and distance of every hexagon in a box."""
+    import h3
+    c = cells()
+    i = np.nonzero((c["lon"] > w) & (c["lon"] < e) & (c["lat"] > s) & (c["lat"] < n))[0]
+    ring = []
+    for q in c["cell"][i]:
+        b = h3.cell_to_boundary(h3.int_to_str(int(q)))
+        b = list(b)[:6] if len(b) == 6 else [b[round(k * len(b) / 6) % len(b)] for k in range(6)]
+        ring.append([(x, y) for y, x in b + b[:1]])
+    return np.array(ring), c["pop"][i], c["far"][i], np.stack([c["lon"][i], c["lat"][i]], 1)
+
+
+def net(ctx, box, a=1.0, color=WHITE, w=2.0, keep=None):
+    """Hexagon outlines lying on the ground."""
+    if a <= 0:
+        return
+    ring, pop, far, _ = hexagons(*box)
+    if keep is not None:
+        ring = ring[keep(pop, far)]
+    if len(ring):
+        p = ctx._proj(ring[..., 0].ravel(), ring[..., 1].ravel(), None).reshape(-1, 7, 2)
+        off = (np.nanmax(p[..., 0], 1) < -20) | (np.nanmin(p[..., 0], 1) > ctx.W + 20) | (np.nanmax(p[..., 1], 1) < -20) | (np.nanmin(p[..., 1], 1) > ctx.H + 20)
+        p = p[~off & np.isfinite(p).all((1, 2))]
+        ctx.pen.line(np.concatenate([p, np.full((len(p), 1, 2), np.nan)], 1).reshape(-1, 2), color, w, a)
+
+
+def above(ctx, lon, lat, h):
+    """Screen position of a point h globe radii above the ground (NaN on the far side)."""
+    v = ctx._view
+    a, b = math.radians(lon), math.radians(lat)
+    g = np.array([math.cos(b) * math.cos(a), math.cos(b) * math.sin(a), math.sin(b)]) @ v["M"]
+    if g[2] < 1 / v["dist"]:
+        return None
+    g = g * (1 + h)
+    f = v["rad"] * math.sqrt(v["dist"] ** 2 - 1)
+    k = ctx.W / v["size"][0]
+    return (v["center"][0] + f * g[0] / (v["dist"] - g[2])) * k, (v["center"][1] - f * g[1] / (v["dist"] - g[2])) * k
+
+
+def counter(ctx, share, a=1.0, label="LAND LEFT", wet=True, y=0):
+    """Top left: how much land is still dry, and how many people got their feet wet."""
+    p, x = ctx.pen, 64
+    p.side(0, 640, 0.72 * a, 0)
+    p.shade(0, 250, 0.45 * a, 0)
+    p.text(label, x + 2, 72 + y, 34, WHITE, TEXT, a=a * 0.95, shadow=0.95, spacing=1.4)
+    p.text(f"{share * 100:.0f}%", x, 196 + y, 150, WHITE, HEAD, a=a, shadow=0.85)
+    p.rect(x + 2, 222 + y, 330, 14, WHITE, 0.25 * a, 7)
+    p.rect(x + 2, 222 + y, 330 * clamp(share), 14, "#B6C46B", a, 7)
+    if wet:
+        p.text("PEOPLE WHO GOT WET", x + 2, 300 + y, 34, WHITE, TEXT, a=a * 0.95, shadow=0.95, spacing=1.4)
+        p.text("0", x, 424 + y, 150, YELLOW, HEAD, a=a, shadow=0.85)
+
+
+def raised(ctx, density, a=1.0, countries=0.0):
+    """Top left: the bar of people per km2, the land above it, the people on that land."""
+    p, x = ctx.pen, 64
+    land, people, n = at_bar(density)
+    p.side(0, 700, 0.78 * a, 0)
+    p.text("ONLY PLACES WITH AT LEAST", x + 2, 72, 34, WHITE, TEXT, a=a * 0.95, shadow=0.95, spacing=1.2)
+    d = density if density < 100 else round(density, -1) if density < 1000 else round(density, -2) if density < 10000 else round(density, -3)
+    w = p.text(f"{d:,.0f}", x, 196, 150, ORANGE, HEAD, a=a, shadow=0.85)
+    p.text("PEOPLE", x + w + 20, 142, 40, SAND, TEXT, a=a, shadow=0.95)
+    p.text("PER KM²", x + w + 20, 186, 40, SAND, TEXT, a=a, shadow=0.95)
+    dec = 0 if land > 0.0995 else 1 if land > 0.00095 else 3
+    for i, (label, v, txt, color) in enumerate((("LAND LEFT", land, f"{land * 100:.{dec}f}%", "#B6C46B"), ("PEOPLE STILL DRY", people, f"{people * 100:.0f}%", YELLOW))):
+        yy = 290 + i * 190
+        p.text(label, x + 2, yy, 34, WHITE, TEXT, a=a * 0.95, shadow=0.95, spacing=1.2)
+        p.text(txt, x, yy + 100, 112, WHITE, HEAD, a=a, shadow=0.85)
+        p.rect(x + 2, yy + 122, 360, 14, WHITE, 0.25 * a, 7)
+        p.rect(x + 2, yy + 122, max(360 * clamp(v), 3), 14, color, a, 7)
+    if countries > 0:
+        p.text("COUNTRIES LEFT", x + 2, 670, 34, WHITE, TEXT, a=a * countries, shadow=0.95, spacing=1.2)
+        p.text(f"{n:.0f}", x, 770, 112, WHITE, HEAD, a=a * countries, shadow=0.85)
+
+
+def honeycomb(ctx, sink, order, a=1.0, rows=8, unit=1e5, top=96, step=98, x0=330, cols=57):
+    """The biggest countries as strips of hexagons (one = 100,000 km2). sink 0..1 floods the empty ones, order 0..1 re-sorts the strips."""
+    p = ctx.pen
+    R = data()["rank"]
+    was = sorted(range(len(R)), key=lambda i: -R[i][2])
+    now = sorted(range(len(R)), key=lambda i: -R[i][3])
+    r = 13.4
+    dx, dy = r * math.sqrt(3), r * 1.5
+    ang = np.radians(np.arange(6) * 60 + 30)
+    unit_hex = np.stack([np.cos(ang), np.sin(ang)], 1) * (r - 1.3)
+    for i, (code, name, full, kept) in enumerate(R):
+        u, v = was.index(i), now.index(i)
+        if min(u, v) >= rows + 2:
+            continue
+        pos = lerp(u, v, smooth(clamp(order * 1.35 - 0.35 * v / rows)))
+        y = top + pos * step
+        vis = a * clamp((rows - 0.4 - pos) * 2.5) * clamp(1 + pos)
+        if vis <= 0.01:
+            continue
+        n, k = round(full / unit), round(kept / unit)
+        place = round(pos) + 1
+        moved = order > 0.98 and u != v
+        p.text(str(place), 92, y + 52, 62, ORANGE if v == 0 and order > 0.98 else WHITE, HEAD, "c", vis, shadow=0.6)
+        p.flag(code, 140, y + 2, 92, vis)
+        if moved:
+            up = v < u
+            p.text(f"{'+' if up else '−'}{abs(v - u)}", 284, y + 48, 46, "#8FD694" if up else ORANGE, BOLD, "c", vis, shadow=0.6)
+        rng = np.random.default_rng(i + 3)
+        when = np.r_[np.full(k, 9.0), rng.random(n - k)] if n > k else np.full(n, 9.0)
+        live, wet = [], []
+        for j in range(n):
+            c, q = divmod(j, 3)
+            f = clamp((sink * 1.4 - when[j]) / 0.4)
+            h = unit_hex * (1 - 0.35 * f) + (x0 + c * dx + (dx / 2 if q % 2 else 0), y + 18 + q * dy + 10 * f)
+            (wet if f > 0.5 else live).append(h)
+        if wet:
+            p.poly(wet, "#1F86B2", vis * 0.55 * (1 - 0.75 * order))
+        if live:
+            p.poly(live, "#C9A24B" if v == 0 and order > 0.98 else "#9DAA5E", vis)
+        end = x0 + (n / 3) * dx * (1 - order) + (k / 3) * dx * order + 34
+        value = lerp(full, kept, clamp(sink))
+        p.text(f"{value / 1e6:.1f}M KM²", min(end, 1690), y + 50, 44, WHITE, BOLD, a=vis, shadow=0.9)
+
+
+def rollcall(ctx, p0, a=1.0, cols=15, x0=52, y0=70, dx=122.0, dy=60.5):
+    """All 195 countries with the share of land they keep, from most lost to nothing lost."""
+    p, S = ctx.pen, data()["share"]
+    for i, (code, left) in enumerate(S):
+        c, r = i % cols, i // cols
+        b = a * clamp(p0 * 2.2 - (c / cols + r / 13) * 0.6)
+        if b <= 0:
+            continue
+        x, y = x0 + c * dx, y0 + r * dy + 12 * (1 - b)
+        p.flag(code, x, y + 2, 51, b)
+        p.text(f"{left}%", x + 57, y + 32, 30, ORANGE if left < 50 else YELLOW if left < 80 else WHITE if left < 100 else "#A9D86E", BOLD, a=b, shadow=0)
+
+
+def rivers(ctx, name, a, color="#D9F6FF", w=5.0):
+    """The real course of a river, drawn over the flooded land."""
+    if a <= 0:
+        return
+    for q in json.load(open(HERE / "data" / "rivers.json"))[name]:
+        q = np.array(q, float)
+        s = ctx._proj(q[:, 0], q[:, 1], None)
+        ctx.pen.line(s, INK, w * 2.2, a * 0.45, blur=3)
+        ctx.pen.line(s, color, w, a)
+
+
+def lines(ctx, L, color=WHITE, w=3.5, a=1.0):
+    """Many separate lines on the ground."""
+    P = np.concatenate([np.array(q, float) for q in L])
+    s = ctx._proj(P[:, 0], P[:, 1], None)
+    cut = np.cumsum([len(q) for q in L])[:-1]
+    ctx.pen.line(np.concatenate([np.vstack([q, [[np.nan, np.nan]]]) for q in np.split(s, cut)]), color, w, a)
+
+
+class Film(film.Film):
+    """The usual film, but a change in this file or its numbers also redraws the scenes."""
+
+    def signature(self, s):
+        own = "".join((HERE / f).read_text() for f in ("empty.py", "data/empty.json", "data/rivers.json", "data/us_state_lines.json"))
+        return hashlib.sha1((super().signature(s) + own).encode()).hexdigest()[:12]
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        build(sys.argv[1])
+        cells.cache_clear()
+    numbers()
+    d = data()
+    print("Lisbon to Shanghai on foot:", d["walk"]["km"], "km,", len(d["walk"]["path"]), "points")
+    print(d["hexagons"], "land hexagons,", d["homes"], "with people,", d["islands"], "islands;", len(d["peaks"]), "above 40,000 per km2")
+    for q in (1000, 300, 100, 30, 10, 0):
+        print("front", q, "km: land left", round(land_left(q) * 100, 1), "%")
+    for q in (1, 10, 100, 900, 1000, 10000, 40000):
+        print("at least", q, "per km2:", [round(v, 4) for v in at_bar(q)])
+    for i in sorted(d["rank"], key=lambda r: -r[3])[:12]:
+        print(i, f"{i[3] / i[2]:.1%}")
