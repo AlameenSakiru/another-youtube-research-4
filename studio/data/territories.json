@@ -1,0 +1,178 @@
+[
+{
+"name": "Hong Kong",
+"drop": 0
+},
+{
+"name": "Kosovo",
+"drop": 0
+},
+{
+"name": "Macao",
+"drop": 0
+},
+{
+"name": "Siachen Glacier",
+"drop": 0
+},
+{
+"name": "Somaliland",
+"drop": 0
+},
+{
+"name": "Western Sahara",
+"drop": 0
+},
+{
+"name": "Åland Islands",
+"drop": 3
+},
+{
+"name": "Jersey",
+"drop": 7
+},
+{
+"name": "Isle of Man",
+"drop": 30
+},
+{
+"name": "Guernsey",
+"drop": 38
+},
+{
+"name": "Aruba",
+"drop": 43
+},
+{
+"name": "Taiwan",
+"drop": 57
+},
+{
+"name": "Saint Pierre and Miquelon",
+"drop": 62
+},
+{
+"name": "Falkland Islands / Malvinas",
+"drop": 163
+},
+{
+"name": "Greenland",
+"drop": 208
+},
+{
+"name": "Faeroe Islands",
+"drop": 602
+},
+{
+"name": "Northern Cyprus",
+"drop": 766
+},
+{
+"name": "Anguilla",
+"drop": 1077
+},
+{
+"name": "Montserrat",
+"drop": 1077
+},
+{
+"name": "Saint-Barthélemy",
+"drop": 1077
+},
+{
+"name": "Saint-Martin",
+"drop": 1077
+},
+{
+"name": "Sint Maarten",
+"drop": 1077
+},
+{
+"name": "Curaçao",
+"drop": 1216
+},
+{
+"name": "British Virgin Islands",
+"drop": 1570
+},
+{
+"name": "Puerto Rico",
+"drop": 1570
+},
+{
+"name": "United States Virgin Islands",
+"drop": 1570
+},
+{
+"name": "Cayman Islands",
+"drop": 1983
+},
+{
+"name": "Turks and Caicos Islands",
+"drop": 2529
+},
+{
+"name": "New Caledonia",
+"drop": 2777
+},
+{
+"name": "Norfolk Island",
+"drop": 2777
+},
+{
+"name": "Wallis and Futuna Islands",
+"drop": 2777
+},
+{
+"name": "Guam",
+"drop": 2992
+},
+{
+"name": "Northern Mariana Islands",
+"drop": 2992
+},
+{
+"name": "South Georgia and the Islands",
+"drop": 3167
+},
+{
+"name": "British Indian Ocean Territory",
+"drop": 3223
+},
+{
+"name": "Pitcairn Islands",
+"drop": 3326
+},
+{
+"name": "French Southern and Antarctic Lands",
+"drop": 3646
+},
+{
+"name": "Heard I. and McDonald Islands",
+"drop": 3646
+},
+{
+"name": "French Polynesia",
+"drop": 4102
+},
+{
+"name": "Saint Helena",
+"drop": 4113
+},
+{
+"name": "American Samoa",
+"drop": 4456
+},
+{
+"name": "Cook Islands",
+"drop": 4721
+},
+{
+"name": "Bermuda",
+"drop": 4962
+},
+{
+"name": "Niue",
+"drop": 4979
+}
+]
