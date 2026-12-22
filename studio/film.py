@@ -79,6 +79,7 @@ class Film:
         self.slug, self.title, self.size, self.fps, self.theme, self.captions, self.music, self.bg = slug, title, size, fps, theme, captions, music, bg
         self.scenes, self.voice, self.count_start, self._bases = [], voice, count_start, {}
         self.dir = WORK / slug
+        self.sub = (1010, 1050)                                # centre and width of the burned-in subtitles
         self.tall = size[1] > size[0]
 
     def scene(self, text="[1]", **kw):
@@ -263,6 +264,10 @@ class Ctx:
     def window(self, a, b, d=0.35):
         """1 between a and b, fading at both ends."""
         return min(self.rise(a, d), 1 - smooth((self.t - self.s.sec(b)) / d))
+
+    def on(self, word):
+        """Beat time of a spoken word, for camera keys."""
+        return self.s.bt(self.s.sec(word))
 
     def key(self, *pairs, ease=smooth):
         return track(self.bt, [(x if not isinstance(x, str) else self.s.bt(self.s.sec(x)), v) for x, v in pairs], ease)
@@ -569,7 +574,7 @@ def subtitles(ctx, y=968, size=46):
             continue
         lines, cur = [], []
         for w in ws:
-            if cur and look.width(" ".join(x[0] for x in cur + [w]), TEXT, size) > 1050:
+            if cur and look.width(" ".join(x[0] for x in cur + [w]), TEXT, size) > ctx.film.sub[1]:
                 lines.append(cur)
                 cur = []
             cur.append(w)
@@ -579,5 +584,5 @@ def subtitles(ctx, y=968, size=46):
             t0, t1 = pg[0][0][1], pages[j + 1][0][0][1] if j + 1 < len(pages) else ctx.s.e[i] + 0.2
             if t0 - 0.05 <= ctx.t < t1:
                 for q, ln in enumerate(pg):
-                    ctx.pen.text(" ".join(w[0] for w in ln), 1010, y - (len(pg) - 1 - q) * size * 1.14, size, WHITE, TEXT, "c", out((ctx.t - t0 + 0.05) / 0.2), shadow=0.9, outline=7)
+                    ctx.pen.text(" ".join(w[0] for w in ln), ctx.film.sub[0], y - (len(pg) - 1 - q) * size * 1.14, size, WHITE, TEXT, "c", out((ctx.t - t0 + 0.05) / 0.2), shadow=0.9, outline=7)
         return

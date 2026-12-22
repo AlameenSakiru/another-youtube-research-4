@@ -1,4 +1,4 @@
-"""The planet with its spin turned down: sea level depends on latitude. ctx.level = share of today's speed (1 .. 0)."""
+"""The planet with its spin turned down: the sea surface changes shape. ctx.level = share of today's speed (1 .. 0)."""
 from __future__ import annotations
 
 import json
@@ -44,7 +44,13 @@ def _spot(pack, lift, tx, ty, land, bed, sea, drown, murk):
     A, B, C, D = pack[iy, i0], pack[iy, i1], pack[iy + 1, i0], pack[iy + 1, i1]
     e = A[0] * w00 + B[0] * w01 + C[0] * w10 + D[0] * w11
     s = A[1] * w00 + B[1] * w01 + C[1] * w10 + D[1] * w11
-    v = e - (lift[iy] * (1 - fy) + lift[iy + 1] * fy)
+    LH, LW = lift.shape
+    ly = min(max((ty + 0.5) * LH / TH - 0.5, 0.0), LH - 1.001)
+    lx = (tx + 0.5) * LW / TW - 0.5
+    jy, jx = int(ly), int(math.floor(lx))
+    gy, gx = ly - jy, lx - jx
+    j0, j1 = jx % LW, (jx + 1) % LW
+    v = e - ((lift[jy, j0] * (1 - gx) + lift[jy, j1] * gx) * (1 - gy) + (lift[jy + 1, j0] * (1 - gx) + lift[jy + 1, j1] * gx) * gy)
     if v >= 0:
         if e > 0:
             c, k = land[min(int(e), 8999)], 0.32 + 1.0 * s
@@ -115,13 +121,14 @@ def gone(f):
     return 1 - f * f
 
 
-def lift(f, H=4096):
-    lat = 90 - (np.arange(H) + 0.5) / H * 180
-    return spin.rise(lat, gone(f)).astype(np.float32)
+@lru_cache(maxsize=4)
+def lift(f):
+    """How far the sea surface has moved, in metres, on a half-degree grid."""
+    return spin.surface(gone(f), (360, 720)).astype(np.float32)
 
 
-def rise(lat, f):
-    return float(spin.rise(lat, gone(f)))
+def rise(lon, lat, f):
+    return float(spin.rise(lon, lat, gone(f)))
 
 
 def globe(ctx, *keys, night=0.0, sunlon=0.0):
@@ -178,9 +185,15 @@ def clock(f):
     return f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}" if h < 24.75 else f"{t // 3600} H {t % 3600 // 60:02d}"
 
 
+@lru_cache(maxsize=1)
+def _capitals():
+    c = data()["capitals"]
+    return tuple(np.array([x[k] for x in c], float) for k in ("lon", "lat", "height"))
+
+
 def drowned(f):
-    q = gone(f)
-    return sum(float(spin.rise(c["lat"], q)) > c["height"] for c in data()["capitals"])
+    lon, lat, h = _capitals()
+    return int((spin.rise(lon, lat, gone(f)) > h).sum())
 
 
 def people(f):
@@ -212,7 +225,7 @@ def hud(ctx, a=1.0):
 
 def city(ctx, lon, lat, name, start, end=None, side="r", ground=0.0, mode="sea", size=50):
     """Pin with a live reading: how far the sea has risen or fallen there, or the city's new height."""
-    r = rise(lat, ctx.level)
+    r = rise(lon, lat, ctx.level)
     if mode == "sea":
         sub = f"SEA {'+' if r >= 0 else '−'}{abs(r):,.0f} m"
     else:
