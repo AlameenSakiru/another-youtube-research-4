@@ -29,5 +29,19 @@ What the check found:
 - 5: no video with this idea. Demand not proven.
 - 6: no story; Vsauce's explainer "Who Owns The Moon?" has 10.4M.
 
+## Titles do not all start with "What if"
+Tested on 83 channels up to a year old that use both kinds of title at least three times: "What if" videos have the higher typical views on 50 of 83, typically 16% more. A small help, not a must. Reviewers also read titles, so mixing them supports the no-template rule. Aim for about half and half.
+
+| # | Title to use |
+|---|---|
+| 1 | What If You Woke Up 1,000 Years Late for Work? |
+| 2 | Nobody Escapes the Prison on the Moon |
+| 3 | It Never Stops Raining on You |
+| 4 | What If You Inherited a Whole Country? |
+| 5 | The Night Shift That Lasts 6 Months |
+| 6 | You Own the Moon, and Every Country Is Suing You |
+
+The channel name should not contain "What If" either.
+
 ## Dropped because they are used up
 Stopping time while you age (six versions, all under 1,500 views); one second ahead or behind everyone (five versions, all under 1,500); a dollar for every step (seven versions); a secret 25th hour; every door leads somewhere random; gravity stops only for you; 1% bigger every day; a call from your future self; the last person who can read; swapping lives with your future self.
