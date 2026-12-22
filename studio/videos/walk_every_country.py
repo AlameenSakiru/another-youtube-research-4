@@ -2,8 +2,12 @@
 import json
 
 from film import *
+from sound import Score
 
-F = Film("01-walk-to-every-country", "We Drained the Ocean Until You Could Walk to Every Country", count_start=("today", 0.35, 1.95))
+F = Film("01-walk-to-every-country", "We Drained the Ocean Until You Could Walk to Every Country", count_start=("today", 0.35, 1.95),
+         music=Score(tempo=84, chords=[[38, 57, 60, 64, 65], [34, 58, 62, 65, 69], [41, 57, 60, 65, 67], [36, 55, 60, 64, 67]], lead="kalimba", groove="pulse", bright=1250, seed="deep"))
+INTENSITY = dict(opening=0.7, today=1.4, promise=2.2, rules=1.6, lanka=1.4, doggerland=1.2, bering=2.2, stall=[(0, 2.2), (2.9, 2.2), (3, 0.05)], edge=1.6, nothing=0.25, iceland=1.8,
+                 caribbean=1.9, australia=1.4, islands=2.0, door=1.8, ridge=2.3, air=1.5, four=1.0, tuvalu=[(0, 1.0), (0.8, 0.4), (1, 2.6), (3, 2.2)], walk=1.0, refill=0.45, turn=0.35, outro=1.8)
 ROUTE = json.load(open(HERE / "data" / "routes.json"))
 PARIS = (2.35, 48.85)
 
@@ -416,3 +420,7 @@ def outro(s):
     s.pen.text("WATCH NEXT", 110, 300, 44, WHITE, BOLD, a=a)
     s.pen.text("MORE FROM THIS MAP", 1210, 300, 44, WHITE, BOLD, a=a)
     s.pen.text("TILT THE MAP", s.W / 2, 880, 110, WHITE, HEAD, "c", a)
+
+
+for _s in F.scenes:
+    _s.music = INTENSITY.get(_s.name, 1.2)

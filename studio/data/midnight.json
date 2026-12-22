@@ -1,0 +1,502 @@
+{
+"total": 8031924024,
+"unassigned": 0,
+"steps": [
+{
+"minute": 0,
+"offset": 14.0,
+"people": 11923,
+"share": 0.0001,
+"reached": 0.0001,
+"zones": [
+"Pacific/Kiritimati"
+]
+},
+{
+"minute": 15,
+"offset": 13.75,
+"people": 819,
+"share": 0.0,
+"reached": 0.0002,
+"zones": [
+"Pacific/Chatham"
+]
+},
+{
+"minute": 60,
+"offset": 13.0,
+"people": 5490834,
+"share": 0.0684,
+"reached": 0.0685,
+"zones": [
+"Pacific/Auckland",
+"Pacific/Apia",
+"Pacific/Tongatapu",
+"Pacific/Fakaofo",
+"Antarctica/McMurdo",
+"Pacific/Kanton"
+]
+},
+{
+"minute": 120,
+"offset": 12.0,
+"people": 1472125,
+"share": 0.0183,
+"reached": 0.0868,
+"zones": [
+"Pacific/Fiji",
+"Asia/Kamchatka",
+"Pacific/Tarawa",
+"Asia/Anadyr",
+"Pacific/Majuro",
+"Pacific/Nauru"
+]
+},
+{
+"minute": 180,
+"offset": 11.0,
+"people": 18249527,
+"share": 0.2272,
+"reached": 0.3141,
+"zones": [
+"Australia/Sydney",
+"Australia/Melbourne",
+"Pacific/Guadalcanal",
+"Australia/Hobart",
+"Asia/Sakhalin",
+"Pacific/Bougainville"
+]
+},
+{
+"minute": 210,
+"offset": 10.5,
+"people": 1912587,
+"share": 0.0238,
+"reached": 0.3379,
+"zones": [
+"Australia/Adelaide",
+"Australia/Broken_Hill"
+]
+},
+{
+"minute": 240,
+"offset": 10.0,
+"people": 19015881,
+"share": 0.2368,
+"reached": 0.5746,
+"zones": [
+"Pacific/Port_Moresby",
+"Australia/Brisbane",
+"Asia/Vladivostok",
+"Pacific/Guam",
+"Pacific/Chuuk",
+"Pacific/Saipan"
+]
+},
+{
+"minute": 270,
+"offset": 9.5,
+"people": 275624,
+"share": 0.0034,
+"reached": 0.5781,
+"zones": [
+"Australia/Darwin"
+]
+},
+{
+"minute": 300,
+"offset": 9.0,
+"people": 216573976,
+"share": 2.6964,
+"reached": 3.2745,
+"zones": [
+"Asia/Tokyo",
+"Asia/Seoul",
+"Asia/Pyongyang",
+"Asia/Jayapura",
+"Asia/Yakutsk",
+"Asia/Dili"
+]
+},
+{
+"minute": 315,
+"offset": 8.75,
+"people": 403,
+"share": 0.0,
+"reached": 3.2745,
+"zones": [
+"Australia/Eucla"
+]
+},
+{
+"minute": 360,
+"offset": 8.0,
+"people": 1661275773,
+"share": 20.6834,
+"reached": 23.9579,
+"zones": [
+"Asia/Shanghai",
+"Asia/Manila",
+"Asia/Makassar",
+"Asia/Kuala_Lumpur",
+"Asia/Taipei",
+"Asia/Hong_Kong"
+]
+},
+{
+"minute": 420,
+"offset": 7.0,
+"people": 429490448,
+"share": 5.3473,
+"reached": 29.3052,
+"zones": [
+"Asia/Jakarta",
+"Asia/Bangkok",
+"Asia/Ho_Chi_Minh",
+"Asia/Phnom_Penh",
+"Asia/Pontianak",
+"Asia/Vientiane"
+]
+},
+{
+"minute": 450,
+"offset": 6.5,
+"people": 54545046,
+"share": 0.6791,
+"reached": 29.9843,
+"zones": [
+"Asia/Yangon",
+"Indian/Cocos"
+]
+},
+{
+"minute": 480,
+"offset": 6.0,
+"people": 182087031,
+"share": 2.267,
+"reached": 32.2513,
+"zones": [
+"Asia/Dhaka",
+"Asia/Bishkek",
+"Asia/Omsk",
+"Asia/Thimphu",
+"Indian/Chagos",
+"Etc/GMT-6"
+]
+},
+{
+"minute": 495,
+"offset": 5.75,
+"people": 30991812,
+"share": 0.3859,
+"reached": 32.6372,
+"zones": [
+"Asia/Kathmandu"
+]
+},
+{
+"minute": 510,
+"offset": 5.5,
+"people": 1450725490,
+"share": 18.062,
+"reached": 50.6992,
+"zones": [
+"Asia/Kolkata",
+"Asia/Colombo"
+]
+},
+{
+"minute": 540,
+"offset": 5.0,
+"people": 334334447,
+"share": 4.1626,
+"reached": 54.8617,
+"zones": [
+"Asia/Karachi",
+"Asia/Yekaterinburg",
+"Asia/Tashkent",
+"Asia/Samarkand",
+"Asia/Almaty",
+"Asia/Dushanbe"
+]
+},
+{
+"minute": 570,
+"offset": 4.5,
+"people": 42240858,
+"share": 0.5259,
+"reached": 55.3877,
+"zones": [
+"Asia/Kabul"
+]
+},
+{
+"minute": 600,
+"offset": 4.0,
+"people": 43197384,
+"share": 0.5378,
+"reached": 55.9255,
+"zones": [
+"Asia/Baku",
+"Asia/Dubai",
+"Europe/Samara",
+"Asia/Muscat",
+"Asia/Tbilisi",
+"Asia/Yerevan"
+]
+},
+{
+"minute": 630,
+"offset": 3.5,
+"people": 88816621,
+"share": 1.1058,
+"reached": 57.0313,
+"zones": [
+"Asia/Tehran"
+]
+},
+{
+"minute": 660,
+"offset": 3.0,
+"people": 698474387,
+"share": 8.6962,
+"reached": 65.7275,
+"zones": [
+"Africa/Addis_Ababa",
+"Europe/Istanbul",
+"Europe/Moscow",
+"Africa/Dar_es_Salaam",
+"Africa/Nairobi",
+"Africa/Kampala"
+]
+},
+{
+"minute": 720,
+"offset": 2.0,
+"people": 551890091,
+"share": 6.8712,
+"reached": 72.5987,
+"zones": [
+"Africa/Cairo",
+"Africa/Lubumbashi",
+"Africa/Johannesburg",
+"Africa/Khartoum",
+"Europe/Kyiv",
+"Africa/Maputo"
+]
+},
+{
+"minute": 780,
+"offset": 1.0,
+"people": 862607858,
+"share": 10.7397,
+"reached": 83.3384,
+"zones": [
+"Africa/Lagos",
+"Europe/Berlin",
+"Europe/Paris",
+"Europe/Rome",
+"Africa/Algiers",
+"Europe/Madrid"
+]
+},
+{
+"minute": 840,
+"offset": 0.0,
+"people": 298216215,
+"share": 3.7129,
+"reached": 87.0513,
+"zones": [
+"Europe/London",
+"Africa/Casablanca",
+"Africa/Accra",
+"Africa/Abidjan",
+"Africa/Bamako",
+"Africa/Ouagadougou"
+]
+},
+{
+"minute": 900,
+"offset": -1.0,
+"people": 839192,
+"share": 0.0104,
+"reached": 87.0618,
+"zones": [
+"Atlantic/Cape_Verde",
+"Atlantic/Azores"
+]
+},
+{
+"minute": 960,
+"offset": -2.0,
+"people": 56446,
+"share": 0.0007,
+"reached": 87.0625,
+"zones": [
+"America/Nuuk",
+"America/Noronha",
+"America/Scoresbysund",
+"Atlantic/South_Georgia",
+"Etc/GMT+2"
+]
+},
+{
+"minute": 1020,
+"offset": -3.0,
+"people": 279204583,
+"share": 3.4762,
+"reached": 90.5387,
+"zones": [
+"America/Sao_Paulo",
+"America/Fortaleza",
+"America/Argentina/Buenos_Aires",
+"America/Santiago",
+"America/Bahia",
+"America/Argentina/Cordoba"
+]
+},
+{
+"minute": 1050,
+"offset": -3.5,
+"people": 538286,
+"share": 0.0067,
+"reached": 90.5454,
+"zones": [
+"America/St_Johns"
+]
+},
+{
+"minute": 1080,
+"offset": -4.0,
+"people": 86636767,
+"share": 1.0787,
+"reached": 91.624,
+"zones": [
+"America/Caracas",
+"America/La_Paz",
+"America/Santo_Domingo",
+"America/Havana",
+"America/Manaus",
+"America/Cuiaba"
+]
+},
+{
+"minute": 1140,
+"offset": -5.0,
+"people": 306578656,
+"share": 3.817,
+"reached": 95.441,
+"zones": [
+"America/New_York",
+"America/Bogota",
+"America/Lima",
+"America/Toronto",
+"America/Guayaquil",
+"America/Port-au-Prince"
+]
+},
+{
+"minute": 1200,
+"offset": -6.0,
+"people": 265122433,
+"share": 3.3009,
+"reached": 98.7419,
+"zones": [
+"America/Chicago",
+"America/Mexico_City",
+"America/Guatemala",
+"America/Monterrey",
+"America/Tegucigalpa",
+"America/Managua"
+]
+},
+{
+"minute": 1260,
+"offset": -7.0,
+"people": 38802408,
+"share": 0.4831,
+"reached": 99.225,
+"zones": [
+"America/Denver",
+"America/Phoenix",
+"America/Mazatlan",
+"America/Vancouver",
+"America/Hermosillo",
+"America/Boise"
+]
+},
+{
+"minute": 1320,
+"offset": -8.0,
+"people": 59772596,
+"share": 0.7442,
+"reached": 99.9692,
+"zones": [
+"America/Los_Angeles",
+"America/Tijuana",
+"Pacific/Pitcairn"
+]
+},
+{
+"minute": 1380,
+"offset": -9.0,
+"people": 608172,
+"share": 0.0076,
+"reached": 99.9768,
+"zones": [
+"America/Anchorage",
+"America/Juneau",
+"America/Sitka",
+"America/Nome",
+"Pacific/Gambier",
+"America/Metlakatla"
+]
+},
+{
+"minute": 1410,
+"offset": -9.5,
+"people": 8516,
+"share": 0.0001,
+"reached": 99.9769,
+"zones": [
+"Pacific/Marquesas"
+]
+},
+{
+"minute": 1440,
+"offset": -10.0,
+"people": 1812320,
+"share": 0.0226,
+"reached": 99.9994,
+"zones": [
+"Pacific/Honolulu",
+"Pacific/Tahiti",
+"Pacific/Rarotonga",
+"America/Adak"
+]
+},
+{
+"minute": 1500,
+"offset": -11.0,
+"people": 46488,
+"share": 0.0006,
+"reached": 100.0,
+"zones": [
+"Pacific/Pago_Pago",
+"Pacific/Niue",
+"Pacific/Midway",
+"Etc/GMT+11"
+]
+},
+{
+"minute": 1560,
+"offset": -12.0,
+"people": 1,
+"share": 0.0,
+"reached": 100.0,
+"zones": [
+"Etc/GMT+12"
+]
+}
+]
+}

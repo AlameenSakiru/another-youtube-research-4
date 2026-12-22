@@ -134,7 +134,7 @@ class Film:
                 out_[r["code"]] = s.start + lerp(s.sec(a), s.sec(b), (i / max(len(near) - 1, 1)) ** 0.8)
             self.territories = {r["name"]: s.start + s.sec(b) for r in land if r["drop"] <= 0}
         for s in self.scenes:
-            if not (s.hud and s.level_keys):
+            if not (s.hud and s.level_keys) or callable(s.hud):
                 continue
             for f in range(s.f1 - s.f0):
                 lv = s.level(f / self.fps)
@@ -170,11 +170,11 @@ class Film:
 
     def signature(self, s):
         """Changes whenever anything that affects this scene's pictures changes."""
-        eng = "".join((HERE / f).read_text() for f in ("earth.py", "relief.py", "look.py", "film.py"))
+        eng = "".join((HERE / f).read_text() for f in ("earth.py", "relief.py", "look.py", "film.py", "night.py"))
         mod = sys.modules[s.fn.__module__]
         shared = "".join(inspect.getsource(v) for k, v in sorted(vars(mod).items()) if inspect.isfunction(v) and v.__module__ == mod.__name__ and k not in {x.name for x in self.scenes})
-        parts = [eng, shared, inspect.getsource(s.fn), str(s.lines), str(s.b), str(s.e), str(s.dur), str(s.start), str(s.level_keys), str(s.hud), str(self.size), str(self.fps), str(self.captions)]
-        if s.hud:
+        parts = [eng, shared, inspect.getsource(s.fn), str(s.lines), str(s.b), str(s.e), str(s.dur), str(s.start), str(s.level_keys), getattr(s.hud, "__name__", str(s.hud)), str(self.size), str(self.fps), str(self.captions)]
+        if s.hud and not callable(s.hud):
             parts.append(json.dumps(self.crossings, sort_keys=True))
         return hashlib.sha1("|".join(parts).encode()).hexdigest()[:12]
 
@@ -387,7 +387,9 @@ class Ctx:
         s, f = self.s, self.film
         if self.img is None:
             self.blank()
-        if s.hud:
+        if callable(s.hud):
+            s.hud(self)
+        elif s.hud:
             (hud_tall if f.tall else hud_wide)(self, s.hud if isinstance(s.hud, dict) else {})
         if f.captions and s.captions:
             captions(self) if f.tall else subtitles(self)
