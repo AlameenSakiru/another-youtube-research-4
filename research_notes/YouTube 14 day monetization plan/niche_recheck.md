@@ -2,6 +2,8 @@
 
 Question from the channel owner after seeing the map idea. Answer: yes, animated "What if YOU..." stories.
 
+> Update, same day: the shares below come from search results, which hide failures. The stricter measurement is in `goal_in_14_days.md`.
+
 ## Method
 The same sample for every niche: ordinary YouTube search results from this month (`tools/niche_compare.py`), then every channel behind them was looked up. Counted: channels created 14 to 60 days ago. The three finalists were sampled a second time with other search words and merged. Search favours channels that already do well, so all shares are better than the true odds; the comparison between niches is what counts.
 
